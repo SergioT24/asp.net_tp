@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Web.Models.CarritoItem>
+
+@{
+    ViewData["Title"] = "Tu Carrito de Compras";
+}
+
+    <div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-shopping-cart text-success"></i> Mi Carrito</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center py-5 shadow-sm">
+            <h4>Tu carrito está vacío 😮</h4>
+            <p class="text-muted">¡Date un gusto! Volvé al catálogo y mirá lo que tenemos para vos.</p>
+            <a asp-controller="Productos" asp-action="Index" class="btn btn-primary mt-3">Ver Productos</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                @foreach (var item in Model)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <div class="row g-0 align-items-center p-3">
+                            <div class="col-sm-3 text-center">
+                                <img src="https://i.ibb.co/6y4t40j/Whats-App-Image-2026-05-27-at-21-06-33.jpg" 
+                                style="width: 70px; object-fit: cover;" class="rounded" alt="Calza Morley" />
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="card-body py-0">
+                                    <h5 class="card-title text-primary mb-1">@item.Producto?.Nombre</h5>
+                                    <p class="card-text mb-1 text-muted small">
+                                        <strong>Color:</strong> @item.Color | <strong>Talle:</strong> @item.Talle
+                                    </p>
+                                    <p class="card-text text-success font-weight-bold">
+                                        Precio Unitario: $@item.Producto?.Precio
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-center">
+                                <form asp-controller="Carrito" asp-action="RestarCantidad" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@item.IdCarritoItem" /> <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0 fw-bold">-</button>
+                                </form>
+
+                                <span class="mx-3 fw-bold fs-5">@item.Cantidad</span>
+
+                                <form asp-controller="Carrito" asp-action="SumarCantidad" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@item.IdCarritoItem" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-0 fw-bold">+</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0 py-1">Resumen del Pedido</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Productos acumulados:</span>
+                            <span class="font-weight-bold">@Model.Sum(i => i.Cantidad) u.</span>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between mb-4">
+                            <h4 class="text-dark">Total:</h4>
+                            <h4 class="text-success font-weight-bold">$@ViewBag.TotalCarrito</h4>
+                        </div>
+                        <form asp-controller="Carrito" asp-action="ProcesarCheckout" method="post" class="w-100">
+                        <button type="submit" class="btn btn-success w-100 btn-lg font-weight-bold shadow-sm">
+                            Iniciar Pago
+                        </button>
+                        </form>
+                        <a asp-controller="Productos" asp-action="Index" class="btn btn-outline-secondary w-100 mt-2 btn-sm">
+                            Seguir Comprando
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
